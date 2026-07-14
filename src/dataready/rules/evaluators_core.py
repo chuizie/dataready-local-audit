@@ -465,7 +465,7 @@ def regression_target_non_finite(context: RuleContext, definition: RuleDefinitio
     role, frame, target = _target_data(context)
     numeric = pd.to_numeric(target, errors="coerce")
     values = numeric.to_numpy(dtype=float, na_value=np.nan)
-    mask = pd.Series(np.isinf(values), index=target.index)
+    mask = np.isinf(values)
     count = int(mask.sum())
     if not count:
         return []
