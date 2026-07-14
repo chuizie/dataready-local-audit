@@ -1,0 +1,14 @@
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+htmlcov/
+output/
+acceptance/
+.dataready-server/
+.dataready-temp/
+*.local.yaml

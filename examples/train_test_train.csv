@@ -1,0 +1,7 @@
+sample_id,age,city,target
+TR-001,21,北京,yes
+TR-002,24,上海,no
+TR-003,35,深圳,yes
+TR-004,44,成都,no
+TR-005,29,北京,yes
+TR-006,31,上海,no

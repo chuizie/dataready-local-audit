@@ -1,0 +1,49 @@
+schema_version: "1.0"
+project_name: "train-test-demo"
+project_slug: "train-test-demo"
+task_type: classification
+dataset_mode: train_test
+scan_mode: standard
+locale: zh_CN
+random_seed: 42
+evidence_mode: masked
+output_dir: ../output
+
+datasets:
+  train:
+    role: train
+    path: ../examples/train_test_train.csv
+    format: csv
+    encoding: utf-8
+    delimiter: ","
+  test:
+    role: test
+    path: ../examples/train_test_test.csv
+    format: csv
+    encoding: utf-8
+    delimiter: ","
+
+column_roles:
+  target: target
+  ids: [sample_id]
+  groups: []
+  time: null
+  ignored: []
+
+split:
+  strategy: random
+  expected_entity_disjoint: true
+
+rules:
+  enabled: ["*"]
+  disabled: []
+  severity_overrides: {}
+  threshold_overrides: {}
+  suppressions: []
+  custom_rules: []
+
+report:
+  include_column_profiles: true
+  include_charts: true
+  include_methodology: true
+  self_contained_html: true

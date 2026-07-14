@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ report.run.project_name }} - DataReady 报告</title>
+  <style>
+    :root {
+      --ink: #172126;
+      --muted: #5f6d73;
+      --line: #d8dfe2;
+      --surface: #ffffff;
+      --wash: #f4f7f7;
+      --blocker: #a61b1b;
+      --high: #d9480f;
+      --medium: #9a6700;
+      --low: #247a7a;
+      --info: #52616b;
+      --pass: #24733b;
+      --conditional: #9a6700;
+      --fail: #a61b1b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--surface);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      letter-spacing: 0;
+    }
+    a { color: #135f70; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 0 28px 64px; }
+    .cover {
+      border-top: 8px solid #24343b;
+      padding: 56px 0 36px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; }
+    h1 { margin: 8px 0 12px; font-size: 38px; line-height: 1.2; font-weight: 760; }
+    h2 { margin: 0 0 18px; font-size: 24px; line-height: 1.3; }
+    h3 { margin: 0 0 10px; font-size: 17px; line-height: 1.4; }
+    p { margin: 8px 0; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--muted); }
+    .disclaimer { max-width: 900px; margin-top: 24px; color: var(--muted); font-size: 13px; }
+    .band { padding: 38px 0; border-bottom: 1px solid var(--line); }
+    .band.alt { background: var(--wash); margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
+    .status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .readiness { font-size: 34px; font-weight: 800; line-height: 1; }
+    .readiness.fail { color: var(--fail); }
+    .readiness.conditional_pass { color: var(--conditional); }
+    .readiness.pass { color: var(--pass); }
+    .status-copy { color: var(--muted); max-width: 650px; }
+    .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); }
+    .metric { min-width: 0; padding: 16px; border-right: 1px solid var(--line); }
+    .metric:last-child { border-right: 0; }
+    .metric strong { display: block; font-size: 26px; line-height: 1.2; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .metric.blocker strong { color: var(--blocker); }
+    .metric.high strong { color: var(--high); }
+    .metric.medium strong { color: var(--medium); }
+    .metric.low strong { color: var(--low); }
+    .alert { border-left: 5px solid var(--blocker); background: #fff2f0; padding: 14px 18px; margin: 18px 0; }
+    .warning { border-left-color: var(--medium); background: #fff8e6; }
+    .actions { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: action; }
+    .actions li { counter-increment: action; display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .actions li::before { content: counter(action); width: 28px; height: 28px; display: grid; place-items: center; background: #24343b; color: white; font-weight: 700; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); }
+    table { width: 100%; min-width: 900px; border-collapse: collapse; background: white; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #24343b; color: white; font-size: 12px; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .severity { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; }
+    .severity::before { content: ""; width: 10px; height: 10px; background: currentColor; }
+    .severity.blocker { color: var(--blocker); }
+    .severity.high { color: var(--high); }
+    .severity.medium { color: var(--medium); }
+    .severity.low { color: var(--low); }
+    .severity.info { color: var(--info); }
+    .datasets { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); border: 1px solid var(--line); }
+    .dataset { padding: 18px; border-right: 1px solid var(--line); }
+    .dataset:last-child { border-right: 0; }
+    .dataset dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .chart { min-width: 0; border: 1px solid var(--line); background: white; }
+    .finding { padding: 22px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+    .finding:first-of-type { border-top: 0; }
+    .finding-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+    .finding-meta { color: var(--muted); font-size: 12px; }
+    .finding-grid { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 18px; margin-top: 14px; }
+    .finding-grid b { color: var(--muted); font-size: 13px; }
+    code { font-family: Consolas, "SFMono-Regular", monospace; font-size: 12px; overflow-wrap: anywhere; }
+    details { border-top: 1px solid var(--line); padding: 12px 0; }
+    summary { cursor: pointer; font-weight: 700; }
+    .profile-table { margin-top: 12px; }
+    .profile-table table { min-width: 760px; }
+    .method-list { columns: 2; column-gap: 38px; padding-left: 20px; }
+    .manifest { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 7px 16px; }
+    .footer { padding: 30px 0 0; color: var(--muted); font-size: 12px; }
+    .empty { color: var(--muted); font-style: italic; }
+    @media (max-width: 760px) {
+      .shell { padding-inline: 18px; }
+      h1 { font-size: 30px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric { border-bottom: 1px solid var(--line); }
+      .charts { grid-template-columns: 1fr; }
+      .finding-grid, .manifest { grid-template-columns: 1fr; }
+      .method-list { columns: 1; }
+    }
+    @media print {
+      body { font-size: 11pt; }
+      .shell { max-width: none; padding: 0; }
+      .cover { padding-top: 20px; }
+      .band, .band.alt { background: white; margin: 0; padding: 22px 0; }
+      .table-wrap { overflow: visible; border: 0; }
+      table { min-width: 0; font-size: 8.5pt; }
+      .chart { break-inside: avoid; }
+      details > * { display: block !important; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+  <script>{{ plotly_js | safe }}</script>
+</head>
+<body>
+<main class="shell">
+  <header class="cover">
+    <div class="eyebrow">DataReady 建模前数据体检</div>
+    <h1>{{ report.run.project_name }}</h1>
+    <div class="meta">
+      <span>运行时间 {{ report.run.started_at_utc.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+      <span>任务 {{ report.effective_config.task_type.value }}</span>
+      <span>模式 {{ report.effective_config.scan_mode.value }}</span>
+      <span>工具 v{{ report.run.app_version }}</span>
+    </div>
+    <p class="disclaimer">本报告用于建模前风险筛查，不保证数据完全正确。启发式检测需人工确认，不应作为医疗、金融、司法或其他高风险领域的唯一决策依据。DataReady 不修改原始文件。</p>
+  </header>
+
+  <section class="band" id="readiness">
+    <h2>准入结论</h2>
+    {% if blocker_suppressed %}
+    <div class="alert">存在被抑制的 BLOCKER。该抑制不会参与 readiness 计算，但必须由负责人复核其原因和有效期。</div>
+    {% endif %}
+    <div class="status-line">
+      <div class="readiness {{ summary.readiness.value }}">{{ summary.readiness.value.upper() }}</div>
+      <div class="status-copy">
+        {% if summary.readiness.value == 'fail' %}存在未抑制的阻断问题，当前数据不应进入正式训练或评估。{% elif summary.readiness.value == 'conditional_pass' %}可在明确处理高风险项并记录确认后继续。{% else %}未发现阻断或高风险问题，仍需完成业务和建模复核。{% endif %}
+      </div>
+    </div>
+    <div class="metrics">
+      {% for level in ['blocker', 'high', 'medium', 'low', 'info'] %}
+      <div class="metric {{ level }}"><strong>{{ summary.counts_by_severity.get(level, 0) }}</strong><span>{{ level.upper() }}</span></div>
+      {% endfor %}
+    </div>
+    <p>规则覆盖：已执行 {{ summary.executed_rules }}，跳过 {{ summary.skipped_rules }}，失败 {{ summary.failed_rules }}。</p>
+    {% if failed_rules %}<div class="alert warning">{{ failed_rules|length }} 条规则执行失败；失败被记录为覆盖限制，没有伪装成数据 finding。</div>{% endif %}
+    <h3>最重要的行动</h3>
+    {% if summary.top_actions %}
+    <ol class="actions">{% for action in summary.top_actions[:3] %}<li><div><b>{{ action.title }}</b><br>{{ action.action }}</div></li>{% endfor %}</ol>
+    {% else %}<p class="empty">当前没有由 finding 生成的行动项。</p>{% endif %}
+  </section>
+
+  <section class="band alt" id="ledger">
+    <h2>关键问题台账</h2>
+    {% if active_findings %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>严重程度</th><th>规则</th><th>数据集</th><th>列</th><th>问题摘要</th><th>影响范围</th><th>置信度</th><th>状态</th></tr></thead>
+      <tbody>{% for item in active_findings %}<tr>
+        <td><span class="severity {{ item.severity.value }}">{{ item.severity.value.upper() }}</span></td>
+        <td><code>{{ item.rule_id }}</code></td>
+        <td>{{ item.dataset_roles|map(attribute='value')|join(', ') }}</td>
+        <td>{{ item.columns|join(', ') or '-' }}</td>
+        <td>{{ item.summary }}</td>
+        <td>{% if item.affected_rows is not none %}{{ item.affected_rows }} 行{% endif %}{% if item.affected_ratio is not none %} / {{ '%.2f%%'|format(item.affected_ratio * 100) }}{% endif %}{% if item.affected_rows is none and item.affected_ratio is none %}-{% endif %}</td>
+        <td>{{ item.confidence.value }}</td><td>{{ item.status.value }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="empty">没有未抑制发现。</p>{% endif %}
+  </section>
+
+  <section class="band" id="overview">
+    <h2>数据集概览</h2>
+    <div class="datasets">
+      {% for role, profile in report.profiles.profiles.items() %}
+      <article class="dataset"><h3>{{ role.value }}</h3><dl>
+        <dt>规模</dt><dd>{{ profile.rows }} 行 × {{ profile.columns }} 列</dd>
+        <dt>文件哈希</dt><dd><code>{{ profile.file_hash[:12] }}…</code></dd>
+        <dt>缺失单元格</dt><dd>{{ profile.missing_cells }}</dd>
+        <dt>额外重复行</dt><dd>{{ profile.duplicate_rows }}</dd>
+        <dt>统计范围</dt><dd>{% if profile.statistics_sampled %}稳定抽样 {{ profile.statistics_sample_rows }} 行{% else %}全量{% endif %}</dd>
+        <dt>目标列</dt><dd>{{ profile.target_column or '测试集未提供/不存在' }}</dd>
+      </dl></article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="band alt" id="charts">
+    <h2>聚合图表</h2>
+    <div class="charts">
+      {% for key in ['severity', 'missing', 'types', 'duplicates', 'drift'] %}{% if charts.get(key) %}<div class="chart">{{ charts[key] | safe }}</div>{% endif %}{% endfor %}
+    </div>
+  </section>
+
+  {% if report.effective_config.dataset_mode.value == 'train_test' %}
+  <section class="band" id="split">
+    <h2>Train/Test 完整性</h2>
+    {% set split_findings = active_findings|selectattr('rule_id', 'in', ['DR-SC-001','DR-SC-002','DR-SC-003','DR-SC-004','DR-SC-005','DR-SC-006','DR-SC-007','DR-SC-008','DR-SC-009','DR-SC-010','DR-SC-011'])|list %}
+    {% if split_findings %}<ul>{% for item in split_findings %}<li><b>{{ item.rule_id }}</b>：{{ item.summary }}</li>{% endfor %}</ul>{% else %}<p class="empty">适用规则未发现 train/test 完整性问题。</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="band" id="details">
+    <h2>逐项发现详情</h2>
+    {% for item in active_findings %}
+    <article class="finding">
+      <div class="finding-head"><h3>{{ item.title_rendered }}</h3><span class="severity {{ item.severity.value }}">{{ item.severity.value.upper() }}</span></div>
+      <div class="finding-meta">{{ item.rule_id }} · 规则 v{{ item.rule_version }} · 置信度 {{ item.confidence.value }} · {{ item.dataset_roles|map(attribute='value')|join(', ') }}</div>
+      <div class="finding-grid">
+        <b>发现</b><div>{{ item.summary }}</div>
+        <b>指标 / 阈值</b><div>{{ item.metric_name or '-' }} = {{ item.metric_value if item.metric_value is not none else '-' }} / {{ item.threshold if item.threshold is not none else '-' }}</div>
+        <b>影响</b><div>{{ item.impact }}</div>
+        <b>建议</b><div>{{ item.recommendation }}</div>
+        <b>局限</b><div>{{ item.limitation or '无额外局限说明。' }}</div>
+        <b>证据</b><div>{% if item.evidence %}{% for evidence in item.evidence %}{{ evidence.description }}{% if evidence.row_reference %}（{{ evidence.row_reference }}）{% endif %}{% if not loop.last %}；{% endif %}{% endfor %}{% else %}仅保存聚合指标，未输出原始值。{% endif %}</div>
+      </div>
+    </article>
+    {% else %}<p class="empty">没有未抑制发现。</p>{% endfor %}
+  </section>
+
+  {% if report.effective_config.report.include_column_profiles %}
+  <section class="band alt" id="profiles">
+    <h2>列画像</h2>
+    {% for role, profile in report.profiles.profiles.items() %}
+    <details><summary>{{ role.value }} · {{ profile.columns }} 列</summary>
+      <div class="table-wrap profile-table"><table><thead><tr><th>列</th><th>原始类型</th><th>语义类型</th><th>缺失率</th><th>唯一率</th><th>敏感候选</th><th>推断说明</th></tr></thead><tbody>
+      {% for column in profile.column_profiles.values() %}<tr><td>{{ column.name }}</td><td>{{ column.raw_dtype }}</td><td>{{ column.inferred_type.value }}</td><td>{{ '%.2f%%'|format(column.missing_ratio * 100) }}</td><td>{{ '%.2f%%'|format(column.unique_ratio * 100) }}</td><td>{{ column.sensitive_kind or '-' }}</td><td>{{ column.reasons|join('；') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="band" id="actions">
+    <h2>行动清单</h2>
+    {% if summary.top_actions %}<ol class="actions">{% for action in summary.top_actions %}<li><div><b>[{{ action.severity.value.upper() }}] {{ action.title }}</b><br>{{ action.action }}</div></li>{% endfor %}</ol>{% else %}<p class="empty">没有自动生成的行动项。</p>{% endif %}
+  </section>
+
+  <section class="band alt" id="method">
+    <h2>方法与限制</h2>
+    <ul class="method-list">
+      <li>结构、目标、缺失和重复规则在资源限制内使用全量数据。</li>
+      <li>高成本画像最多使用 {{ report.effective_config.limits.max_stat_rows }} 行稳定抽样。</li>
+      <li>数值漂移使用训练分位数箱与 PSI；类别漂移使用以 2 为底的 Jensen-Shannon distance。</li>
+      <li>相关性使用 Spearman，相关不代表因果或必须删除。</li>
+      <li>统计异常值不是业务范围违规，不自动删除或截尾。</li>
+      <li>敏感候选只报告类型和数量，不展示原始敏感值。</li>
+      <li>DataReady 不拟合预处理器、不使用测试集确定编码、不修改输入。</li>
+    </ul>
+    {% if summary.limitations %}<h3>本次运行限制</h3><ul>{% for item in summary.limitations %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+    {% if failed_rules %}<h3>失败规则</h3><ul>{% for item in failed_rules %}<li><code>{{ item.rule_id }}</code>：{{ item.skipped_reason }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+
+  <section class="band" id="manifest">
+    <h2>运行清单</h2>
+    <div class="manifest">
+      <b>app_version</b><div>{{ report.run.app_version }}</div>
+      <b>rule_catalog_version</b><div>{{ report.rule_catalog_version }}</div>
+      <b>run_id</b><div><code>{{ report.run.run_id }}</code></div>
+      <b>config_hash</b><div><code>{{ report.run.config_hash }}</code></div>
+      <b>random_seed</b><div>{{ report.effective_config.random_seed }}</div>
+      <b>Python / platform</b><div>{{ report.run.python_version }} / {{ report.run.platform }}</div>
+      <b>输入哈希</b><div>{% for item in report.run.input_manifest %}<code>{{ item.dataset_role.value }}: {{ item.sha256[:12] }}…</code>{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+    </div>
+  </section>
+
+  <section class="band alt" id="suppressions">
+    <h2>抑制项附录</h2>
+    {% if suppressed_findings %}
+    <div class="table-wrap"><table><thead><tr><th>原严重程度</th><th>规则</th><th>列</th><th>发现</th><th>抑制原因</th></tr></thead><tbody>
+    {% for item in suppressed_findings %}<tr><td><span class="severity {{ item.severity.value }}">{{ item.severity.value.upper() }}</span></td><td>{{ item.rule_id }}</td><td>{{ item.columns|join(', ') }}</td><td>{{ item.summary }}</td><td>{{ item.suppression_reason }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty">本次运行没有命中的抑制项。</p>{% endif %}
+  </section>
+
+  <footer class="footer">DataReady v{{ report.run.app_version }} · {{ report.run.run_id }} · config {{ report.run.config_hash[:12] }}… · 离线自包含报告</footer>
+</main>
+</body>
+</html>

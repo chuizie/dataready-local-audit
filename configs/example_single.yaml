@@ -1,0 +1,57 @@
+schema_version: "1.0"
+project_name: "classification-clean-demo"
+project_slug: "classification-clean-demo"
+task_type: classification
+dataset_mode: single
+scan_mode: standard
+locale: zh_CN
+random_seed: 42
+evidence_mode: masked
+output_dir: ../output
+service_mode: false
+
+datasets:
+  primary:
+    role: primary
+    path: ../examples/classification_clean.csv
+    format: csv
+    encoding: utf-8
+    delimiter: ","
+    header_row: 0
+    na_values: ["", "NA", "N/A", "null"]
+
+column_roles:
+  target: target
+  ids: [sample_id]
+  groups: []
+  time: null
+  ignored: []
+  categorical_overrides: [城市]
+  numeric_overrides: [年龄]
+  datetime_overrides: []
+
+split:
+  strategy: unknown
+  expected_entity_disjoint: false
+  expected_group_disjoint: false
+  train_before_test: false
+
+limits:
+  max_file_mib: 50
+  max_rows: 500000
+  max_columns: 100
+
+rules:
+  enabled: ["*"]
+  disabled: []
+  severity_overrides: {}
+  threshold_overrides: {}
+  suppressions: []
+  custom_rules: []
+
+report:
+  title: null
+  include_column_profiles: true
+  include_charts: true
+  include_methodology: true
+  self_contained_html: true
